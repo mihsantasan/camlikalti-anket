@@ -200,23 +200,26 @@
         </div>
       </div>
 
-      <!-- 2. En Beğenilen Kategori / Ürün -->
+      <!-- 2. En Beğenilen Kategori / Ürün (Çoklu Seçim) -->
       <div class="space-y-3 pt-1 stagger-2">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <div class="flex items-center gap-2">
             <span class="w-5 h-5 rounded-full bg-[#002C4B] text-[#F3C65F] text-xs font-bold flex items-center justify-center">2</span>
             <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#002C4B]">Favoriniz Hangisiydi?</h2>
           </div>
-          <span class="text-[11px] text-slate-400 font-semibold">Tek seçim</span>
+          <span class="text-[11px] text-[#002C4B]/70 font-semibold bg-slate-100 px-2 py-0.5 rounded-full">Birden fazla seçilebilir</span>
         </div>
         <div class="flex flex-wrap gap-2" id="favori-chips">
           <button type="button" data-val="Kelle Paça Çorbası" class="chip-btn text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#002C4B]/40">🍲 Kelle Paça</button>
-          <button type="button" data-val="Adana / Urfa Kebap" class="chip-btn text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#002C4B]/40">🍢 Adana / Urfa</button>
+          <button type="button" data-val="Adana Kebap" class="chip-btn text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#002C4B]/40">🍢 Adana Kebap</button>
+          <button type="button" data-val="Urfa Kebap" class="chip-btn text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#002C4B]/40">🍢 Urfa Kebap</button>
           <button type="button" data-val="Patlıcan Kebap" class="chip-btn text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#002C4B]/40">🍆 Patlıcan Kebap</button>
-          <button type="button" data-val="Tavuk Şiş / Kanat" class="chip-btn text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#002C4B]/40">🍗 Tavuk Izgara</button>
+          <button type="button" data-val="Tavuk Şiş" class="chip-btn text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#002C4B]/40">🍢 Tavuk Şiş</button>
+          <button type="button" data-val="Tavuk Kanat" class="chip-btn text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#002C4B]/40">🍗 Tavuk Kanat</button>
           <button type="button" data-val="Ciğer Şiş" class="chip-btn text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#002C4B]/40">🔥 Ciğer Şiş</button>
           <button type="button" data-val="Lahmacun" class="chip-btn text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#002C4B]/40">🥙 Lahmacun</button>
-          <button type="button" data-val="Pide / Pizza" class="chip-btn text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#002C4B]/40">🍕 Pide & Pizza</button>
+          <button type="button" data-val="Pide Çeşitleri" class="chip-btn text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#002C4B]/40">🥖 Pide Çeşitleri</button>
+          <button type="button" data-val="Pizza" class="chip-btn text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#002C4B]/40">🍕 Pizza</button>
           <button type="button" data-val="Tatlılar & Şerbet" class="chip-btn text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#002C4B]/40">🍮 Tatlı & Şerbet</button>
         </div>
       </div>
@@ -310,6 +313,7 @@
       lezzet: 0,
       servis: 0,
       fiyat: 0,
+      favoriler: [],
       favori: "",
       genel: "",
       yorum: ""
@@ -356,17 +360,21 @@
       });
     }
 
-    // Favori Ürün Seçimi
+    // Favori Ürün Seçimi (Birden Fazla Seçilebilir)
     document.querySelectorAll(".chip-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        const isAlreadyActive = btn.classList.contains("chip-active");
-        document.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("chip-active"));
-        if (!isAlreadyActive) {
-          btn.classList.add("chip-active");
-          state.favori = btn.getAttribute("data-val");
+        const val = btn.getAttribute("data-val");
+        btn.classList.toggle("chip-active");
+
+        if (btn.classList.contains("chip-active")) {
+          if (!state.favoriler.includes(val)) {
+            state.favoriler.push(val);
+          }
         } else {
-          state.favori = "";
+          state.favoriler = state.favoriler.filter(item => item !== val);
         }
+
+        state.favori = state.favoriler.join(", ");
       });
     });
 
@@ -404,7 +412,14 @@
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(state)
+          body: JSON.stringify({
+            lezzet: state.lezzet,
+            servis: state.servis,
+            fiyat: state.fiyat,
+            favori: state.favori,
+            genel: state.genel,
+            yorum: state.yorum
+          })
         });
 
         document.getElementById("progress-bar").style.width = "100%";
